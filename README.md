@@ -8,8 +8,11 @@ persistência. A demonstração usa dados fictícios.
 
 ## Executar
 
-Requer Node.js 22.13 ou superior. A partir da raiz, usa `npm start` para
+Requer Node.js 22.13 ou superior. Antes do primeiro arranque, define
+`ADMIN_PASSWORD` com uma palavra-passe própria de pelo menos oito caracteres.
+A aplicação cria a conta `admin` no perfil Direção. Usa `npm start` para
 uma base vazia ou `npm run demo` para preencher uma base vazia com exemplos.
+Em produção, serve a aplicação por HTTPS e define `SECURE_COOKIES=1`.
 Abre http://127.0.0.1:3000. Não há dependências npm para instalar.
 As variáveis `HOST`, `PORT` e `INVENTORY_DB` permitem configurar o endereço,
 a porta e o caminho da base. Por omissão, a aplicação escuta localmente
@@ -28,7 +31,17 @@ Cada registo agrupa unidades com a mesma designação, localização e
 estado. A versão aceita quantidade zero e disponibiliza os estados
 Operacional, Em reparação, Avariado e Abatido. Estas escolhas devem ser
 validadas com a Associação, tal como o preenchimento do inventário inicial
-e as regras de acesso. A aplicação é proposta para uso interno e esta
-versão ainda não implementa contas ou perfis.
+e as regras de acesso. A aplicação destina-se a uso interno.
+
+## Portal escolar
+
+- Aluno consulta o inventário.
+- Professor consulta, adiciona e edita equipamentos.
+- Direção também cria e remove utilizadores e personaliza nome, mensagem,
+  cor e fotografia. A conta principal e a conta em uso estão protegidas
+  contra remoção pelo painel.
+
+A imagem inicial representa uma escola fictícia e foi gerada para a
+demonstração.
 
 Consulta a [verificação funcional](docs/testes.md).

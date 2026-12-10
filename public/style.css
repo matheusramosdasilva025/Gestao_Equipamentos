@@ -45,3 +45,51 @@ small,#form-error{color:#922c26}
 .actions{display:flex;justify-content:flex-end;gap:10px}
 [aria-invalid=true]{border-color:#922c26}
 @media(max-width:600px){.wrap{width:calc(100% - 24px)}.intro{align-items:start;flex-direction:column;margin-top:26px}.summary{gap:7px}.summary article{padding:10px}.summary span{font-size:.75rem}.filters{grid-template-columns:1fr}}
+
+[hidden]{display:none!important}
+:root{--accent:var(--brand-accent,#245b96);background:#f3f6fa;color:#17283d}
+.primary{color:var(--on-accent,white)}
+.primary:hover{background:var(--accent);filter:brightness(.91)}
+.top{background:#10243e}
+.brand{justify-content:space-between}
+.account,.portal-nav{display:flex;align-items:center;gap:12px}
+.account button{color:#152940}
+.portal-nav{padding-top:18px}
+.portal-nav button[aria-pressed=true]{background:#e2ebfb;border-color:#7899c4}
+.portal-loading{padding:32px;text-align:center}
+.login-layout{display:grid;grid-template-columns:1.13fr 1fr;min-height:100svh;background:#fff}
+.school-cover{position:relative;display:grid;align-items:end;overflow:hidden;isolation:isolate;min-height:420px;background:#10243e}
+.school-cover img{position:absolute;width:100%;height:100%;object-fit:cover;inset:0;z-index:-2}
+.school-cover::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,#081c36e8);z-index:-1}
+.cover-caption{padding:clamp(24px,6vw,80px);color:white}
+.cover-caption span{display:block;font-weight:650;margin-bottom:12px}
+.cover-caption h1{max-width:640px;font-size:clamp(2.4rem,5vw,5rem);overflow-wrap:anywhere}
+.login-pane{display:grid;place-items:center;padding:clamp(24px,7vw,100px)}
+.login-form{width:min(100%,395px);gap:20px}
+.login-form h2{font-size:clamp(1.7rem,3vw,2.4rem);letter-spacing:-.04em}
+.login-form input:not([type=radio]),.login-form button{min-height:45px}
+.profiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0;border:0;margin:0}
+.profiles legend{font-size:.875rem;font-weight:600;margin-bottom:8px}
+.profiles label{position:relative}
+.profiles input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.profiles span{padding:9px 5px;text-align:center;border:1px solid #aebfc6;border-radius:8px}
+.profiles input:checked + span{background:#e2ebfb;border-color:#4672ac}
+.profiles input:focus-visible + span{outline:2px solid #245b96;outline-offset:3px}
+.feedback{color:#475a72;font-size:.9rem}
+#login-error{color:#922c26}
+.feedback:empty{display:none}
+.admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start;margin-bottom:32px}
+.admin-card{padding:22px;border:1px solid var(--line);border-radius:14px;background:white}
+.admin-card h2{margin-bottom:18px}
+.admin-card small{color:#526472}
+.admin-card input[type=color]{height:40px;padding:3px}
+.user-list{padding:0;list-style:none}
+.user-list li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+#users-feedback{margin-top:12px}
+@media(max-width:750px){
+  .login-layout,.admin-grid{grid-template-columns:1fr}
+  .school-cover{min-height:250px}
+  .login-pane{padding-block:32px}
+  .brand{height:auto;min-height:68px;padding-block:10px}
+  .account{font-size:.8rem}
+}

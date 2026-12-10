@@ -1,6 +1,7 @@
 import { createServer } from 'node:http'
 import { readFileSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
+import { createPortal } from './portal.js'
 
 const database = new DatabaseSync(process.env.INVENTORY_DB ?? new URL('./data/equipamentos.db', import.meta.url))
 database.exec(readFileSync(new URL('./data/schema.sql', import.meta.url), 'utf8'))
@@ -17,10 +18,13 @@ if (process.argv.includes('--demo') && !list.get()) {
   insert.run('Impressora de etiquetas', 1, 'Armazém', 'Avariado')
 }
 
+const portal = createPortal(database)
+
 const assets = new Map([
   ['/', ['index.html', 'text/html']],
   ['/style.css', ['style.css', 'text/css']],
   ['/app.js', ['app.js', 'text/javascript']],
+  ['/portal-ui.js', ['portal-ui.js', 'text/javascript']],
 ].map(([route, [file, type]]) => [route, [readFileSync(new URL('./public/' + file, import.meta.url)), type]]))
 
 function validate(input) {
@@ -39,7 +43,7 @@ function validate(input) {
 
 createServer(async (req, res) => {
   const send = (code, body, type = 'application/json') => {
-    res.writeHead(code, { 'Content-Type': type + '; charset=utf-8', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store' })
+    res.writeHead(code, { 'Content-Type': type.startsWith('image/') ? type : type + '; charset=utf-8', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store' })
     res.end(type === 'application/json' ? JSON.stringify(body) : body)
   }
 
@@ -47,28 +51,35 @@ createServer(async (req, res) => {
     const { pathname } = new URL(req.url, 'http://localhost')
     const asset = assets.get(pathname)
     if (req.method === 'GET' && asset) return send(200, ...asset)
+    if (req.method === 'GET' && pathname === '/school.webp') {
+      return send(200, readFileSync(new URL('./public/school.webp', import.meta.url)), 'image/webp')
+    }
+    if (!pathname.startsWith('/api/')) return send(404, { message: 'Página não encontrada.' })
+    const readJson = async (limit = 8192) => {
+      if (req.headers['content-type']?.split(';')[0] !== 'application/json') {
+        throw Object.assign(new Error('Formato de pedido inválido.'), { status: 415 })
+      }
+      let body = ''
+      for await (const chunk of req.setEncoding('utf8')) {
+        body += chunk
+        if (body.length > limit) throw Object.assign(new Error('O pedido é demasiado grande.'), { status: 413 })
+      }
+      try {
+        return JSON.parse(body)
+      } catch {
+        throw Object.assign(new Error('O pedido não contém dados válidos.'), { status: 400 })
+      }
+    }
+    const user = await portal(req, res, pathname, send, readJson)
+    if (res.writableEnded) return
     if (req.method === 'GET' && pathname === '/api/equipamentos') return send(200, list.all())
 
     const isNew = req.method === 'POST' && pathname === '/api/equipamentos'
     const match = pathname.match(/^\/api\/equipamentos\/(\d+)$/)
     const isEdit = req.method === 'PUT' && match
     if (!isNew && !isEdit) return send(404, { message: 'Página ou equipamento não encontrado.' })
-    if (req.headers['content-type']?.split(';')[0] !== 'application/json') {
-      return send(415, { message: 'Formato de pedido inválido.' })
-    }
-
-    let body = ''
-    for await (const chunk of req.setEncoding('utf8')) {
-      body += chunk
-      if (body.length > 8192) return send(413, { message: 'O pedido excede o tamanho permitido.' })
-    }
-    let input
-    try {
-      input = JSON.parse(body)
-    } catch {
-      return send(400, { message: 'O pedido não contém dados válidos.' })
-    }
-
+    if (user.role === 'Aluno') return send(403, { message: 'O perfil Aluno tem acesso de consulta.' })
+    const input = await readJson()
     const { errors, values } = validate(input)
     if (Object.keys(errors).length) return send(422, { errors })
     if (isNew) return send(201, { id: Number(insert.run(...values).lastInsertRowid) })
@@ -78,6 +89,7 @@ createServer(async (req, res) => {
     }
     return send(200, { id })
   } catch (error) {
+    if (error.status && !res.headersSent) return send(error.status, { message: error.message })
     console.error(error)
     if (!res.headersSent) send(500, { message: 'Não foi possível concluir o pedido. Tenta novamente.' })
   }

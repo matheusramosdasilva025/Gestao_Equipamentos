@@ -13,3 +13,11 @@ Testes executados na instância local com dados fictícios.
 A raiz web respondeu a pedidos HTTP e o caminho do ficheiro SQLite devolveu
 HTTP 404. São verificações locais por HTTP. A aceitação pela Teresa no
 navegador antiX continua pendente.
+
+## Portal escolar
+
+Verificações locais pela API: login nos três perfis, rejeição de perfil
+incorreto, consulta com sessão, edição de inventário pelo Professor, bloqueio
+de escrita pelo Aluno, restrição do painel à Direção, criação e remoção de
+contas, revogação da sessão de contas removidas, proteção da conta principal,
+atualização da identidade visual e encerramento de sessão.

@@ -3,13 +3,40 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Inventário · Associação Horizonte</title>
+  <title>Escola Atlântico Sul</title>
   <link rel="stylesheet" href="/style.css">
   <script type="module" src="/app.js"></script>
 </head>
 <body>
-  <header class="top"><div class="wrap brand"><span class="mark" aria-hidden="true">H</span> Associação Horizonte</div></header>
-  <main class="wrap">
+  <div id="portal-loading" class="portal-loading" role="status">A carregar o portal…</div>
+  <main id="login-screen" class="login-layout" hidden>
+    <div class="school-cover"><img id="school-photo" alt="Edifício da escola"><div class="cover-caption"><span id="cover-message"></span><h1 id="cover-name"></h1></div></div>
+    <div class="login-pane">
+      <form id="login-form" class="login-form">
+        <h2>Iniciar sessão</h2>
+        <fieldset class="profiles">
+          <legend>Seleciona o teu perfil</legend>
+          <label><input type="radio" name="role" value="Aluno" checked><span>Aluno</span></label>
+          <label><input type="radio" name="role" value="Professor"><span>Professor</span></label>
+          <label><input type="radio" name="role" value="Direção"><span>Direção</span></label>
+        </fieldset>
+        <label>Utilizador<input name="username" autocomplete="username" maxlength="40" required></label>
+        <label>Palavra-passe<input name="password" type="password" autocomplete="current-password" maxlength="128" required></label>
+        <p id="login-error" class="feedback" role="alert"></p>
+        <button type="submit" class="primary">Entrar</button>
+      </form>
+    </div>
+  </main>
+  <div id="workspace" hidden>
+  <header class="top"><div class="wrap brand">
+    <strong id="school-name"></strong>
+    <div class="account"><span id="account-role"></span><button id="logout" type="button">Sair</button></div>
+  </div></header>
+  <nav id="admin-nav" class="wrap portal-nav" aria-label="Áreas do portal" hidden>
+    <button type="button" data-panel="inventory-panel">Inventário</button>
+    <button type="button" data-panel="admin-panel">Painel da Direção</button>
+  </nav>
+  <main id="inventory-panel" class="wrap">
     <div class="intro">
       <div><h1>Inventário</h1><p>Consulta a localização e o estado dos equipamentos.</p></div>
       <button id="add" class="primary" type="button">+ Adicionar equipamento</button>
@@ -34,6 +61,33 @@
       <p class="count" id="results" role="status"></p>
     </section>
   </main>
+  <main id="admin-panel" class="wrap" hidden>
+    <div class="intro"><div><h1>Painel da Direção</h1><p>Personaliza o portal e gere as contas da escola.</p></div></div>
+    <div class="admin-grid">
+      <section class="admin-card">
+        <h2>Identidade visual</h2>
+        <form id="settings-form">
+          <label>Nome da escola<input name="name" maxlength="80" required></label>
+          <label>Texto de boas-vindas<input name="message" maxlength="160"></label>
+          <label>Cor principal<input name="color" type="color"></label>
+          <label>Fotografia da escola<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"><small>JPEG, PNG ou WebP, até 2 MB.</small></label>
+          <button type="submit" class="primary">Guardar interface</button>
+          <p id="settings-feedback" class="feedback" role="status"></p>
+        </form>
+      </section>
+      <section class="admin-card">
+        <h2>Utilizadores</h2>
+        <form id="user-form">
+          <label>Nome de utilizador<input name="username" autocomplete="off" minlength="3" maxlength="40" required></label>
+          <label>Perfil<select name="role"><option>Aluno</option><option>Professor</option><option>Direção</option></select></label>
+          <label>Palavra-passe inicial<input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label>
+          <button type="submit" class="primary">Criar utilizador</button>
+        </form>
+        <p id="users-feedback" class="feedback" role="status"></p>
+        <ul id="user-list" class="user-list"></ul>
+      </section>
+    </div>
+  </main>
   <dialog id="editor" aria-labelledby="editor-title">
     <form id="form" novalidate>
       <h2 id="editor-title"></h2>
@@ -47,5 +101,6 @@
       <div class="actions"><button type="button" id="cancel">Cancelar</button><button type="submit" class="primary">Guardar</button></div>
     </form>
   </dialog>
+</div>
 </body>
 </html>
