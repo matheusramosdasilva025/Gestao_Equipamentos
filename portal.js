@@ -20,7 +20,10 @@ function photoType(photo) {
   }
 }
 
-export function createPortal(db) {
+// Public credential for the local demo. Deployments use ADMIN_PASSWORD.
+const demoPassword = 'Atlantico-Lab!7mQ4'
+
+export function createPortal(db, { demo, localOnly }) {
   db.exec(`
     CREATE TABLE IF NOT EXISTS portal_users (
       id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT UNIQUE NOT NULL,
@@ -42,10 +45,16 @@ export function createPortal(db) {
   const insert = db.prepare('INSERT INTO portal_users (username, role, password) VALUES (?, ?, ?)')
   const settings = db.prepare('SELECT name, message, color, photo FROM portal_settings WHERE id = 1')
   const dummy = hashPassword(randomBytes(24).toString('hex'))
-  if (!find.get('admin')) {
-    const password = process.env.ADMIN_PASSWORD ?? ''
+  const admin = find.get('admin')
+  if (!admin) {
+    const password = process.env.ADMIN_PASSWORD ?? (demo && localOnly ? demoPassword : '')
     if (password.length < 8) throw new Error('Define ADMIN_PASSWORD com pelo menos oito caracteres antes do primeiro arranque.')
+    if (!localOnly && password === demoPassword) {
+      throw new Error('Usa uma palavra-passe própria para uma instalação acessível pela rede.')
+    }
     insert.run('admin', 'Direção', hashPassword(password))
+  } else if (!localOnly && hashPassword(demoPassword, admin.password.split(':')[0]) === admin.password) {
+    throw new Error('A base de demonstração com a palavra-passe fixa só pode ser usada localmente.')
   }
   const sessionByToken = db.prepare(`SELECT u.id, u.username, u.role FROM portal_sessions s
     JOIN portal_users u ON u.id = s.user_id WHERE s.token = ? AND s.expires > ?`)

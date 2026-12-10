@@ -3,22 +3,28 @@ import { readFileSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
 import { createPortal } from './portal.js'
 
-const database = new DatabaseSync(process.env.INVENTORY_DB ?? new URL('./data/equipamentos.db', import.meta.url))
+const demo = process.argv.includes('--demo')
+const host = process.env.HOST ?? '127.0.0.1'
+const localOnly = ['127.0.0.1', '::1', 'localhost'].includes(host)
+const databaseFile = demo && localOnly && !process.env.ADMIN_PASSWORD
+  ? './data/equipamentos-demo.db'
+  : './data/equipamentos.db'
+const database = new DatabaseSync(process.env.INVENTORY_DB ?? new URL(databaseFile, import.meta.url))
 database.exec(readFileSync(new URL('./data/schema.sql', import.meta.url), 'utf8'))
 const statuses = ['Operacional', 'Em reparação', 'Avariado', 'Abatido']
 const insert = database.prepare('INSERT INTO equipment (name, quantity, location, status) VALUES (?, ?, ?, ?)')
 const update = database.prepare('UPDATE equipment SET name = ?, quantity = ?, location = ?, status = ? WHERE id = ?')
 const list = database.prepare('SELECT * FROM equipment ORDER BY name COLLATE NOCASE, id')
 
-if (process.argv.includes('--demo') && !list.get()) {
+const portal = createPortal(database, { demo, localOnly })
+
+if (demo && !list.get()) {
   insert.run('Projetor multimédia', 1, 'Sala 5', 'Operacional')
   insert.run('Cadeiras de formação', 40, 'Sala 3', 'Operacional')
   insert.run('Cadeira de rodas', 1, 'Receção', 'Em reparação')
   insert.run('Computador portátil', 2, 'Secretaria', 'Operacional')
   insert.run('Impressora de etiquetas', 1, 'Armazém', 'Avariado')
 }
-
-const portal = createPortal(database)
 
 const assets = new Map([
   ['/', ['index.html', 'text/html']],
@@ -93,4 +99,4 @@ createServer(async (req, res) => {
     console.error(error)
     if (!res.headersSent) send(500, { message: 'Não foi possível concluir o pedido. Tenta novamente.' })
   }
-}).listen(Number(process.env.PORT ?? 3000), process.env.HOST ?? '127.0.0.1')
+}).listen(Number(process.env.PORT ?? 3000), host)

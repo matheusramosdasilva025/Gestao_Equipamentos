@@ -6,17 +6,23 @@ Inventário interno para consultar, pesquisar, adicionar e editar equipamentos.
 A aplicação usa JavaScript no navegador, Node.js no servidor e SQLite para
 persistência. A demonstração usa dados fictícios.
 
-## Executar
+## Executar no Debian ou Windows
 
-Requer Node.js 22.13 ou superior. Antes do primeiro arranque, define
-`ADMIN_PASSWORD` com uma palavra-passe própria de pelo menos oito caracteres.
-A aplicação cria a conta `admin` no perfil Direção. Usa `npm start` para
-uma base vazia ou `npm run demo` para preencher uma base vazia com exemplos.
-Em produção, serve a aplicação por HTTPS e define `SECURE_COOKIES=1`.
-Abre http://127.0.0.1:3000. Não há dependências npm para instalar.
-As variáveis `HOST`, `PORT` e `INVENTORY_DB` permitem configurar o endereço,
-a porta e o caminho da base. Por omissão, a aplicação escuta localmente
-e guarda a base em `data/equipamentos.db`.
+Instala o Node.js 24 LTS. Abre o terminal na raiz do projeto e executa
+`npm run demo` no Debian ou `npm.cmd run demo` no PowerShell.
+Depois abre <http://localhost:3000>.
+
+A demonstração local já traz a conta **Direção**, utilizador **admin**,
+palavra-passe **Atlantico-Lab!7mQ4**, e registos fictícios. Guarda os dados
+em `data/equipamentos-demo.db`.
+
+Para uma instalação própria, define `ADMIN_PASSWORD` antes do primeiro
+arranque e usa `npm start` (`npm.cmd start` no PowerShell). A base padrão
+dessa instalação é `data/equipamentos.db`. Para acesso pela rede, define
+`HOST` com o endereço de escuta, serve a aplicação por HTTPS e define
+`SECURE_COOKIES=1`. A palavra-passe fixa da demonstração só funciona
+quando a aplicação escuta localmente. `PORT` e `INVENTORY_DB` permitem
+configurar a porta e o caminho da base.
 
 ## Arquitetura
 
