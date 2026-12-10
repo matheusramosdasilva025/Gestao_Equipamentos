@@ -50,8 +50,14 @@ export function createPortal(db) {
   const sessionByToken = db.prepare(`SELECT u.id, u.username, u.role FROM portal_sessions s
     JOIN portal_users u ON u.id = s.user_id WHERE s.token = ? AND s.expires > ?`)
   const attempts = new Map()
+  const previewFallback = process.env.PREVIEW_SESSION_FALLBACK === '1'
   return async (req, res, path, send, readJson) => {
-    const token = req.headers.cookie?.match(/(?:^|;\s*)school_session=([a-f0-9]{64})(?:;|$)/)?.[1]
+    const cookieToken = req.headers.cookie?.match(/(?:^|;\s*)school_session=([a-f0-9]{64})(?:;|$)/)?.[1]
+    const header = req.headers['x-school-session']
+    const previewToken = previewFallback && typeof header === 'string' && /^[a-f0-9]{64}$/.test(header)
+      ? header
+      : undefined
+    const token = previewToken ?? cookieToken
     const user = token ? sessionByToken.get(digest(token), Date.now()) : undefined
     const secure = process.env.SECURE_COOKIES === '1' ? '; Secure' : ''
     const setCookie = (value, age) => res.setHeader('Set-Cookie',
@@ -80,7 +86,7 @@ export function createPortal(db) {
       const session = randomBytes(32).toString('hex')
       db.prepare('INSERT INTO portal_sessions VALUES (?, ?, ?)').run(digest(session), account.id, now + 28_800_000)
       setCookie(session, 28_800)
-      return send(200, { user: { id: account.id, username: account.username, role: account.role } })
+      return send(200, { session: previewFallback ? session : undefined })
     }
     if (!user) return send(401, { message: 'Inicia sessão para continuar.' })
     if (req.method === 'POST' && path === '/api/logout') {

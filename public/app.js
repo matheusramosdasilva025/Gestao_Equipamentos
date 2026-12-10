@@ -1,9 +1,8 @@
-import { initialisePortal } from './portal-ui.js'
+import { initialisePortal, portalFetch } from './portal-ui.js'
 
-const user = await initialisePortal().catch(error => {
+await initialisePortal(user => initialiseInventory(user.role !== 'Aluno')).catch(error => {
   document.getElementById('portal-loading').textContent = error.message || 'O portal não está disponível.'
 })
-if (user) initialiseInventory(user.role !== 'Aluno')
 
 function initialiseInventory(canEdit) {
   const byId = id => document.getElementById(id)
@@ -50,7 +49,7 @@ function initialiseInventory(canEdit) {
   }
 
   async function refresh() {
-    const response = await fetch(endpoint)
+    const response = await portalFetch(endpoint)
     if (!response.ok) throw new Error('Falha ao carregar o inventário.')
     records = await response.json()
     loaded = true
@@ -84,7 +83,7 @@ function initialiseInventory(canEdit) {
     data.quantity = form.elements.quantity.valueAsNumber
     submit.disabled = true
     try {
-      const response = await fetch(editing ? endpoint + '/' + editing : endpoint, {
+      const response = await portalFetch(editing ? endpoint + '/' + editing : endpoint, {
         method: editing ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),

@@ -1,10 +1,38 @@
 const el = id => document.getElementById(id)
 
+const previewSessionKey = 'school-preview-session'
+let previewSession
+
+try {
+  previewSession = sessionStorage.getItem(previewSessionKey)
+} catch {
+  // The preview can still use an in-memory session if browser storage is disabled.
+}
+
+function savePreviewSession(value) {
+  previewSession = value
+  try {
+    if (value) sessionStorage.setItem(previewSessionKey, value)
+    else sessionStorage.removeItem(previewSessionKey)
+  } catch {
+    // Keep the session in memory for the current page.
+  }
+}
+
+export function portalFetch(path, options = {}) {
+  const headers = new Headers(options.headers)
+  if (previewSession) headers.set('X-School-Session', previewSession)
+  return fetch(path, { ...options, headers })
+}
+
 async function api(path, method = 'GET', body = {}) {
   const options = method === 'GET' ? {} : {
     method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
   }
-  const response = await fetch('/api/' + path, options)
+  const response = await portalFetch('/api/' + path, options)
+  if (!response.headers.get('Content-Type')?.includes('application/json')) {
+    throw new Error('A pré-visualização não respondeu. Abre o portal num separador do navegador e tenta novamente.')
+  }
   const data = await response.json()
   if (!response.ok) throw new Error(data.message)
   return data
@@ -118,29 +146,54 @@ function configureAdmin(user) {
   })
 }
 
-export async function initialisePortal() {
+export async function initialisePortal(onSignIn) {
   const { user, settings } = await api('portal')
   applySettings(settings)
   el('portal-loading').hidden = true
-  if (!user) {
-    el('login-screen').hidden = false
-    bindSubmit('login-form', 'login-error', async form => {
-      await api('login', 'POST', Object.fromEntries(new FormData(form)))
-      window.location.reload()
+
+  function showWorkspace(account) {
+    el('login-screen').hidden = true
+    el('workspace').hidden = false
+    el('account-role').textContent = account.username + ' · ' + account.role
+    el('logout').addEventListener('click', async () => {
+      try {
+        await api('logout', 'POST')
+        savePreviewSession(undefined)
+        window.location.reload()
+      } catch (error) {
+        window.alert(error.message)
+      }
     })
-    return undefined
+    if (account.role === 'Direção') configureAdmin(account)
+    onSignIn(account)
   }
 
-  el('workspace').hidden = false
-  el('account-role').textContent = user.username + ' · ' + user.role
-  el('logout').addEventListener('click', async () => {
-    try {
-      await api('logout', 'POST')
-      window.location.reload()
-    } catch (error) {
-      window.alert(error.message)
+  if (user) {
+    showWorkspace(user)
+    return
+  }
+
+  savePreviewSession(undefined)
+  el('login-screen').hidden = false
+  bindSubmit('login-form', 'login-error', async form => {
+    const { session } = await api('login', 'POST', Object.fromEntries(new FormData(form)))
+    const { user: cookieUser } = await api('portal')
+    if (cookieUser) {
+      form.reset()
+      showWorkspace(cookieUser)
+      return
     }
+
+    if (session) {
+      savePreviewSession(session)
+      const { user: previewUser } = await api('portal')
+      if (previewUser) {
+        form.reset()
+        showWorkspace(previewUser)
+        return
+      }
+      savePreviewSession(undefined)
+    }
+    throw new Error('O navegador não conseguiu manter a sessão. Abre o portal num separador e tenta novamente.')
   })
-  if (user.role === 'Direção') configureAdmin(user)
-  return user
 }
