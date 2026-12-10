@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inventário · Associação Horizonte</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="top"><div class="wrap brand"><span class="mark" aria-hidden="true">H</span> Associação Horizonte</div></header>
+  <main class="wrap">
+    <div class="intro">
+      <div><h1>Inventário</h1><p>Consulta a localização e o estado dos equipamentos.</p></div>
+      <button id="add" class="primary" type="button">+ Adicionar equipamento</button>
+    </div>
+    <section class="summary" aria-label="Resumo do inventário">
+      <article><span>Registos</span><strong id="total">—</strong></article>
+      <article><span>Operacionais</span><strong id="operational">—</strong></article>
+      <article><span>Avariados</span><strong id="broken">—</strong></article>
+    </section>
+    <p id="notice" role="status"></p>
+    <section class="inventory" aria-label="Equipamentos">
+      <div class="filters">
+        <label>Pesquisar equipamentos<input id="search" type="search" placeholder="Ex.: cadeira"></label>
+        <label>Estado<select id="filter"><option value="">Todos os estados</option><option>Operacional</option><option>Em reparação</option><option>Avariado</option><option>Abatido</option></select></label>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Designação</th><th>Quantidade</th><th>Localização</th><th>Estado</th><th>Ações</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p class="count" id="results" role="status"></p>
+    </section>
+  </main>
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="form" novalidate>
+      <h2 id="editor-title"></h2>
+      <label>Designação<input name="name" maxlength="120" required aria-describedby="name-error"><small id="name-error"></small></label>
+      <div class="form-grid">
+        <label>Quantidade<input name="quantity" type="number" min="0" step="1" required aria-describedby="quantity-error"><small id="quantity-error"></small></label>
+        <label>Estado<select name="status" required aria-describedby="status-error"><option>Operacional</option><option>Em reparação</option><option>Avariado</option><option>Abatido</option></select><small id="status-error"></small></label>
+      </div>
+      <label>Localização<input name="location" maxlength="120" required aria-describedby="location-error"><small id="location-error"></small></label>
+      <p id="form-error" role="alert"></p>
+      <div class="actions"><button type="button" id="cancel">Cancelar</button><button type="submit" class="primary">Guardar</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
